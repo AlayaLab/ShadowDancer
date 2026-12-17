@@ -8,7 +8,8 @@
 
 [![Website](https://img.shields.io/badge/Website-ShadowDancer-blue)](https://shadowdancer-1.github.io/)
 [![arXiv](https://img.shields.io/badge/arXiv-2607.28362-red)](https://arxiv.org/abs/2607.28362)
-[![HuggingFace](https://img.shields.io/badge/🤗%20Weights-ShadowDancer-yellow)](https://huggingface.co/TmaKiss/ShadowDancer)
+[![HuggingFace Weights](https://img.shields.io/badge/🤗%20Weights-ShadowDancer-yellow)](https://huggingface.co/TmaKiss/ShadowDancer)
+[![HuggingFace Dataset](https://img.shields.io/badge/🤗%20Dataset-ShadowDancer-green)](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset)
 
 </div>
 
@@ -115,13 +116,52 @@ python infer.py \
 
 ---
 
+## Training Data
+
+Our paired multi-embodiment training datasets are publicly released on Hugging Face:
+
+### ShadowDancer Paired Datasets
+
+| Dataset | Embodiment | Motion Type `(mask_cam, mask_dyn)` | Size | Download |
+|---|---|---|---|---|
+| `smpl_dyn_high_reso` | Human motion (SMPL, static camera) | `(0, 1)` | 2.42 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `smpl_cam_high_reso` | Human motion (SMPL, camera motion) | `(1, 0)` | 5.70 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `smpl_cam_dyn_high_reso` | Human motion (SMPL, camera + dynamics) | `(1, 1)` | 5.10 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `maniskill_dyn_high_reso` | Robotic manipulation (ManiSkill, static camera) | `(0, 1)` | 3.52 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `maniskill_cam_high_reso` | Robotic manipulation (ManiSkill, camera motion) | `(1, 0)` | 6.63 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `maniskill_cam_dyn_high_reso` | Robotic manipulation (ManiSkill, camera + dynamics) | `(1, 1)` | 5.95 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `uni3c_paired_v2_intense` | Blender human paired videos | `(1, 1)` | 2.21 GB | [TmaKiss/ShadowDancer-Dataset](https://huggingface.co/datasets/TmaKiss/ShadowDancer-Dataset) |
+| `gt_high` | GTA first-person paired videos | `(1, 1)` | 8.7 GB | [TmaKiss/gt_high](https://huggingface.co/datasets/TmaKiss/gt_high) |
+| `cp_high` | Cyberpunk paired videos | `(1, 1)` | 37 GB | [TmaKiss/cp_high](https://huggingface.co/datasets/TmaKiss/cp_high) |
+
+Download and extract into `data/`:
+
+```bash
+# 1. Core paired archives (SMPL + ManiSkill + Uni3C)
+huggingface-cli download TmaKiss/ShadowDancer-Dataset --repo-type dataset --local-dir data
+cd data && for f in *.tar; do tar -xf "$f"; done && cd ..
+
+# 2. First-person gaming paired datasets (GTA + Cyberpunk)
+huggingface-cli download TmaKiss/gt_high --repo-type dataset --local-dir data/gt_high
+huggingface-cli download TmaKiss/cp_high --repo-type dataset --local-dir data/cp_high
+```
+
+### Public Third-Party Datasets
+
+Training also incorporates single-video clips from public datasets:
+- **Open X-Embodiment**: [robotics-transformer-x.github.io](https://robotics-transformer-x.github.io/)
+- **DL3DV-10K**: [DL3DV/DL3DV-10K](https://huggingface.co/datasets/DL3DV/DL3DV-10K)
+- **MiraData**: [TencentARC/MiraData](https://huggingface.co/datasets/TencentARC/MiraData)
+
+---
+
 ## Training
 
 ShadowDancer trains in two stages:
 
 ### Stage 1: Latent Action Model (LAM)
 
-Edit the dataset roots and V-JEPA 2 checkpoint path in `configs/lam_240x360.yaml`, then launch PyTorch Lightning DDP training:
+Download the datasets into `data/` (and set your V-JEPA 2 checkpoint path in `configs/lam_240x360.yaml`), then launch PyTorch Lightning DDP training:
 
 ```bash
 python -m lam.main fit \
@@ -131,7 +171,7 @@ python -m lam.main fit \
 
 ### Stage 2: Bidirectional Action-Conditioned Video World Model (480×720)
 
-Edit `sources` and `lam_ckpt` in `configs/shadowdancer_480x720.yaml`, then launch FSDP multi-GPU training:
+Ensure `data/` and `lam_ckpt` in `configs/shadowdancer_480x720.yaml` are set, then launch FSDP multi-GPU training:
 
 ```bash
 torchrun --nproc_per_node=8 train.py \

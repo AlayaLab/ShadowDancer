@@ -65,20 +65,20 @@ num_workers: 8
 source_eq_target_only: false
 
 # Multi-source dataset specification for Stage 2 training.
-# Replace roots with your local paired / single-video dataset directories.
+# Matches the extracted folder layout from TmaKiss/ShadowDancer-Dataset, TmaKiss/gt_high, and TmaKiss/cp_high.
 sources:
-  - name: paired_dynamics
-    root: data/paired_dynamics
-    mode: paired_uniform
-    weight: 0.50
-    frame_skip: [1, 2]
-    motion_category: [1, 1]
-  - name: single_videos
-    root: data/single_videos
-    mode: single
-    weight: 0.50
-    frame_skip: [1, 2]
-    motion_category: [1, 1]
+  # (0, 1) Dynamics-only (static camera)
+  - {name: smpl_dyn,          root: data/smpl_dyn_high_reso,          mode: paired,         weight: 0.14, frame_skip: [2, 4, 5], p_target_static: 1.0, mc_target: [0, 1]}
+  - {name: maniskill_dyn,     root: data/maniskill_dyn_high_reso,     mode: paired,         weight: 0.10, frame_skip: [1, 2, 4], p_target_static: 1.0, mc_target: [0, 1]}
+  # (1, 0) Camera-only
+  - {name: smpl_cam,          root: data/smpl_cam_high_reso,          mode: paired,         weight: 0.12, frame_skip: [2, 4, 5], p_target_static: 1.0, mc_target: [1, 0]}
+  - {name: maniskill_cam,     root: data/maniskill_cam_high_reso,     mode: paired,         weight: 0.10, frame_skip: [1, 2, 4], p_target_static: 1.0, mc_target: [1, 0]}
+  # (1, 1) Joint camera + dynamics
+  - {name: smpl_cam_dyn,      root: data/smpl_cam_dyn_high_reso,      mode: paired_uniform, weight: 0.12, frame_skip: [2, 4, 5], motion_category: [1, 1]}
+  - {name: maniskill_cam_dyn, root: data/maniskill_cam_dyn_high_reso, mode: paired_uniform, weight: 0.10, frame_skip: [1, 2, 4], motion_category: [1, 1]}
+  - {name: uni3c_paired,      root: data/uni3c_paired_v2_intense,     mode: paired_uniform, weight: 0.12, frame_skip: [2, 3],    motion_category: [1, 1], tgt_pattern: uni3c}
+  - {name: dynamo_gta,        root: data/gt_high,                     mode: paired_uniform, weight: 0.10, frame_skip: 1,         motion_category: [1, 1]}
+  - {name: cp_paired,         root: data/cp_high,                     mode: paired_uniform, weight: 0.10, frame_skip: 1,         motion_category: [1, 1], clip_prefix: loc}
 
 val_ratio: 0.02
 val_max_per_source: 100

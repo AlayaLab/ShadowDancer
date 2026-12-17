@@ -1,10 +1,4 @@
-# LAM v5 (3-prompt) — HIGH-RESO data variant (2026-06-30).
-# Source data = the 7 *_high_reso datasets (960×544, 300 frames). LAM trains at
-# 272×480 (H×W) = HALF of WAN's native 544×960 — rectangular, ~faster than full res.
-# (Was 256-square; bumped to the native aspect at half scale per 2026-06-30.)
-# Rectangular ⇒ LAM dataset resize + the shared LAM trained_resolution must accept [H,W].
-# Diff vs lam_vjepa_align_v5.yaml: ONLY the 5 repointed roots + ue_spear (root +
-# drop skip_head_frames) + NEW maniskill_dyn + new run output dirs. Old config kept.
+# ShadowDancer Stage 1 — Latent Action Model (LAM) with V-JEPA 2 Alignment (240x352)
 model:
   image_channels: 3
 
@@ -35,10 +29,16 @@ data:
   class_path: lam.toreba_dataset.MultiSourceLAMDataModule
   init_args:
     sources:
-      # Replace with your paired and single-video dataset directories:
-      - {name: paired_cam_dyn, root: data/paired_cam_dyn, mode: paired_uniform, weight: 0.50, frame_skip: [1, 2], motion_category: [1, 1]}
-      - {name: paired_cam,     root: data/paired_cam,     mode: paired,         weight: 0.25, frame_skip: [1, 2], p_target_static: 1.0, mc_target: [1, 0]}
-      - {name: single_dyn,     root: data/single_dyn,     mode: single,         weight: 0.25, frame_skip: [1, 2], motion_category: [0, 1]}
+      # Matches the extracted layout from TmaKiss/ShadowDancer-Dataset, TmaKiss/gt_high, and TmaKiss/cp_high:
+      - {name: smpl_dyn,          root: data/smpl_dyn_high_reso,          mode: paired,         weight: 0.14, frame_skip: [2, 4, 5], source_eq_target_prob: 0.5, p_target_static: 1.0, mc_target: [0, 1]}
+      - {name: maniskill_dyn,     root: data/maniskill_dyn_high_reso,     mode: paired,         weight: 0.10, frame_skip: [1, 2, 4], p_target_static: 1.0, mc_target: [0, 1]}
+      - {name: smpl_cam,          root: data/smpl_cam_high_reso,          mode: paired,         weight: 0.12, frame_skip: [2, 4, 5], p_target_static: 1.0, mc_target: [1, 0]}
+      - {name: maniskill_cam,     root: data/maniskill_cam_high_reso,     mode: paired,         weight: 0.10, frame_skip: [1, 2, 4], p_target_static: 1.0, mc_target: [1, 0]}
+      - {name: smpl_cam_dyn,      root: data/smpl_cam_dyn_high_reso,      mode: paired_uniform, weight: 0.12, frame_skip: [2, 4, 5], motion_category: [1, 1]}
+      - {name: maniskill_cam_dyn, root: data/maniskill_cam_dyn_high_reso, mode: paired_uniform, weight: 0.10, frame_skip: [1, 2, 4], motion_category: [1, 1]}
+      - {name: uni3c_paired,      root: data/uni3c_paired_v2_intense,     mode: paired_uniform, weight: 0.12, frame_skip: [2, 3],    motion_category: [1, 1], tgt_pattern: uni3c}
+      - {name: dynamo_gta,        root: data/gt_high,                     mode: paired_uniform, weight: 0.10, frame_skip: 1,         motion_category: [1, 1]}
+      - {name: cp_paired,         root: data/cp_high,                     mode: paired_uniform, weight: 0.10, frame_skip: 1,         motion_category: [1, 1], clip_prefix: loc}
     val_ratio: 0.02
     val_max_per_source: 100
     samples_per_epoch: 100000
