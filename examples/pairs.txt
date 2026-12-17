@@ -1,0 +1,6 @@
+# Format: source_video | target_video_or_image | output_name | mask_cam | mask_dyn
+# mask_cam=1 enables camera motion transfer; mask_dyn=1 enables scene/agent dynamics transfer.
+examples/human_motion/source.mp4 | examples/human_motion/target.mp4 | human_motion | 0 | 1
+examples/first_person_gaming/source.mp4 | examples/first_person_gaming/target.mp4 | first_person_gaming | 1 | 1
+examples/third_person_gaming/source.mp4 | examples/third_person_gaming/target.mp4 | third_person_gaming | 1 | 1
+examples/robotics/source.mp4 | examples/robotics/target.mp4 | robotics | 0 | 1

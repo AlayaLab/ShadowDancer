@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.so
+.DS_Store
+checkpoints/
+wan_models/
+runs/
+outputs/
+data/
+wandb/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.mp4
+*.log
